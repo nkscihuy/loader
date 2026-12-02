@@ -1,206 +1,64 @@
-local CoreGui = game:GetService("CoreGui")
-
-local Players = game:GetService("Players")
-local HttpService = game:GetService("HttpService")
-
-local httpRequest = request or http_request or (syn and syn.request)
-if type(httpRequest) ~= "function" then
-    warn("[NKS] Executor tidak menyediakan fungsi request.")
-    return
+-- NKS original concept: standalone Roblox Studio LocalScript UI preview.
+local Players = game:GetService('Players')
+local TweenService = game:GetService('TweenService')
+local parent = Players.LocalPlayer:WaitForChild('PlayerGui')
+local old = parent:FindFirstChild('NKSKeyPrompt'); if old then old:Destroy() end
+local function c(h) return Color3.fromHex(h) end
+local function make(class,p,props)
+ local o=Instance.new(class); for k,v in pairs(props) do o[k]=v end; o.Parent=p; return o
 end
-
-local parent = (gethui and gethui()) or CoreGui
-local old = parent:FindFirstChild("NKSKeyPrompt")
-if old then
-    old:Destroy()
+local gui=make('ScreenGui',parent,{Name='NKSKeyPrompt',ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=100})
+local panel=make('Frame',gui,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(766,584),BackgroundColor3=c('30242D'),BorderSizePixel=0,ClipsDescendants=true})
+make('UICorner',panel,{CornerRadius=UDim.new(0,15)})
+make('UIStroke',panel,{Color=c('5F4556'),Thickness=1})
+local scale=make('UIScale',panel,{Scale=1})
+local function resize() local s=gui.AbsoluteSize; scale.Scale=math.min(1,(s.X-20)/766,(s.Y-20)/584) end
+resize(); gui:GetPropertyChangedSignal('AbsoluteSize'):Connect(resize)
+local function rect(p,x,y,w,h,col) return make('Frame',p,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=c(col),BorderSizePixel=0}) end
+local function stroke(o,col) make('UIStroke',o,{Color=c(col),Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
+local function text(p,x,y,w,h,str,size,col,bold,center)
+ return make('TextLabel',p,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundTransparency=1,Text=str,TextSize=size,TextColor3=c(col),Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham,TextXAlignment=center and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left})
 end
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "NKSKeyPrompt"
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 100
-gui.Parent = parent
-
-local panel = Instance.new("Frame")
-panel.Name = "Panel"
-panel.AnchorPoint = Vector2.new(0.5, 0.5)
-panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.new(0.9, 0, 0, 244)
-panel.BackgroundColor3 = Color3.fromRGB(16, 20, 25)
-panel.BorderSizePixel = 0
-panel.Parent = gui
-
-local sizeLimit = Instance.new("UISizeConstraint")
-sizeLimit.MaxSize = Vector2.new(390, 244)
-sizeLimit.Parent = panel
-
-local border = Instance.new("UIStroke")
-border.Color = Color3.fromRGB(43, 199, 215)
-border.Thickness = 1
-border.Parent = panel
-
-local accent = Instance.new("Frame")
-accent.Size = UDim2.new(1, 0, 0, 3)
-accent.BackgroundColor3 = Color3.fromRGB(43, 199, 215)
-accent.BorderSizePixel = 0
-accent.Parent = panel
-
-local title = Instance.new("TextLabel")
-title.Position = UDim2.fromOffset(18, 14)
-title.Size = UDim2.new(1, -65, 0, 26)
-title.BackgroundTransparency = 1
-title.Font = Enum.Font.GothamBold
-title.Text = "NKS"
-title.TextColor3 = Color3.fromRGB(225, 252, 255)
-title.TextSize = 20
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = panel
-
-local subtitle = Instance.new("TextLabel")
-subtitle.Position = UDim2.fromOffset(18, 42)
-subtitle.Size = UDim2.new(1, -36, 0, 20)
-subtitle.BackgroundTransparency = 1
-subtitle.Font = Enum.Font.Gotham
-subtitle.Text = "KEY SYSTEM  /  CYAN STUD"
-subtitle.TextColor3 = Color3.fromRGB(114, 147, 153)
-subtitle.TextSize = 11
-subtitle.TextXAlignment = Enum.TextXAlignment.Left
-subtitle.Parent = panel
-
-local close = Instance.new("TextButton")
-close.Position = UDim2.new(1, -43, 0, 10)
-close.Size = UDim2.fromOffset(32, 32)
-close.BackgroundColor3 = Color3.fromRGB(28, 39, 44)
-close.BorderSizePixel = 0
-close.Font = Enum.Font.Gotham
-close.Text = "×"
-close.TextColor3 = Color3.fromRGB(185, 220, 225)
-close.TextSize = 22
-close.Parent = panel
-
-local label = Instance.new("TextLabel")
-label.Position = UDim2.fromOffset(18, 74)
-label.Size = UDim2.new(1, -36, 0, 18)
-label.BackgroundTransparency = 1
-label.Font = Enum.Font.GothamBold
-label.Text = "LICENSE KEY"
-label.TextColor3 = Color3.fromRGB(129, 192, 199)
-label.TextSize = 11
-label.TextXAlignment = Enum.TextXAlignment.Left
-label.Parent = panel
-
-local input = Instance.new("TextBox")
-input.Position = UDim2.fromOffset(18, 98)
-input.Size = UDim2.new(1, -36, 0, 42)
-input.BackgroundColor3 = Color3.fromRGB(25, 33, 38)
-input.BorderSizePixel = 0
-input.ClearTextOnFocus = false
-input.Font = Enum.Font.Code
-input.PlaceholderText = "Masukkan license key"
-input.PlaceholderColor3 = Color3.fromRGB(111, 130, 134)
-input.Text = ""
-input.TextColor3 = Color3.fromRGB(226, 245, 247)
-input.TextSize = 14
-input.TextTruncate = Enum.TextTruncate.AtEnd
-input.Parent = panel
-
-local padding = Instance.new("UIPadding")
-padding.PaddingLeft = UDim.new(0, 10)
-padding.PaddingRight = UDim.new(0, 10)
-padding.Parent = input
-
-local inputStroke = Instance.new("UIStroke")
-inputStroke.Color = Color3.fromRGB(52, 88, 94)
-inputStroke.Parent = input
-
-local status = Instance.new("TextLabel")
-status.Position = UDim2.fromOffset(18, 147)
-status.Size = UDim2.new(1, -36, 0, 20)
-status.BackgroundTransparency = 1
-status.Font = Enum.Font.Gotham
-status.Text = "Masukkan key untuk melanjutkan."
-status.TextColor3 = Color3.fromRGB(142, 166, 169)
-status.TextSize = 11
-status.TextXAlignment = Enum.TextXAlignment.Left
-status.TextTruncate = Enum.TextTruncate.AtEnd
-status.Parent = panel
-
-local submit = Instance.new("TextButton")
-submit.Position = UDim2.new(0, 18, 1, -60)
-submit.Size = UDim2.new(1, -36, 0, 42)
-submit.BackgroundColor3 = Color3.fromRGB(38, 194, 210)
-submit.BorderSizePixel = 0
-submit.Font = Enum.Font.GothamBold
-submit.Text = "EXECUTE"
-submit.TextColor3 = Color3.fromRGB(10, 28, 31)
-submit.TextSize = 14
-submit.Parent = panel
-
-close.Activated:Connect(function()
-    gui:Destroy()
-end)
-
-local busy = false
-
-local function submitKey()
-    if busy then return end
-
-    local key = input.Text:match("^%s*(.-)%s*$")
-    if key == "" then
-        status.Text = "Masukkan key terlebih dahulu."
-        status.TextColor3 = Color3.fromRGB(255, 140, 140)
-        return
-    end
-
-    busy = true
-    submit.Text = "MEMUAT..."
-    status.Text = "Menghubungi server..."
-    status.TextColor3 = Color3.fromRGB(129, 192, 199)
-
-    local ok, response = pcall(httpRequest, {
-        Url = "https://nks-loader.nks.workers.dev",
-        Method = "GET",
-        Headers = {
-            Authorization = "Bearer " .. key,
-            ["X-NKS-Username"] = HttpService:UrlEncode(Players.LocalPlayer.Name),
-            ["X-NKS-Display-Name"] = HttpService:UrlEncode(Players.LocalPlayer.DisplayName),
-            ["X-NKS-User-Id"] = tostring(Players.LocalPlayer.UserId),
-        },
-    })
-
-    if not gui.Parent then return end
-
-    if not ok or type(response) ~= "table" then
-        status.Text = "Gagal menghubungi server."
-    elseif response.StatusCode ~= 200 or type(response.Body) ~= "string" then
-        status.Text = "Key ditolak atau server error: " .. tostring(response.StatusCode)
-    else
-        local chunk, err = loadstring(response.Body)
-        if chunk then
-            if type(writefile) == "function" then
-                pcall(writefile, "NKS_key.txt", key)
-            end
-            key = nil
-            input.Text = ""
-            gui:Destroy()
-            chunk()
-            return
-        end
-        status.Text = "Script gagal dimuat."
-        warn("[NKS] " .. tostring(err))
-    end
-
-    status.TextColor3 = Color3.fromRGB(255, 140, 140)
-    busy = false
-    submit.Text = "EXECUTE"
+local function button(p,x,y,w,h,str,col,fg,size)
+ return make('TextButton',p,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=c(col),BorderSizePixel=0,Text=str,TextColor3=c(fg),TextSize=size,Font=Enum.Font.GothamMedium,AutoButtonColor=false})
 end
-
-submit.Activated:Connect(submitKey)
-
-if type(readfile) == "function" then
-    local ok, savedKey = pcall(readfile, "NKS_key.txt")
-    if ok and type(savedKey) == "string" and savedKey:match("%S") then
-        input.Text = savedKey
-        task.defer(submitKey)
-    end
-end
+local header=rect(panel,0,0,766,117,'F2A8C3'); rect(header,0,111,766,6,'AB5D7D')
+for y=15,85,34 do for x=17,747,34 do local dot=rect(header,x-7,y-7,15,15,'FFD2E3'); dot.BackgroundTransparency=.35+.64*x/766; make('UICorner',dot,{CornerRadius=UDim.new(1,0)}) end end
+local logo=rect(header,26,30,56,56,'421E32'); logo.Rotation=-6
+local sq=rect(logo,12,12,32,32,'F2A8C3'); rect(sq,4,4,24,24,'421E32'); local inner=rect(sq,8,8,16,16,'F2A8C3'); rect(inner,4,4,8,8,'421E32')
+local brand=text(header,99,12,136,83,'NKS',62,'421E32',true); brand.FontFace=Font.new('rbxasset://fonts/families/GothamSSm.json',Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
+rect(header,235,30,1,57,'AB5D7D'); text(header,255,29,125,29,'S T U D',18,'421E32',true); text(header,255,55,125,29,'E D I T I O N',17,'421E32',true)
+local rev=rect(header,385,36,53,41,'F2A8C3'); stroke(rev,'AB5D7D'); text(rev,0,0,53,41,'V2',21,'421E32',true,true)
+local minimize=button(header,607,30,56,56,'','F2A8C3','421E32',24); minimize.BackgroundTransparency=1; rect(minimize,13,26,30,4,'421E32')
+local close=button(header,688,30,56,56,'','F2A8C3','421E32',24); close.BackgroundTransparency=1
+local a=rect(close,9,26,38,4,'421E32'); a.Rotation=45; local b=rect(close,9,26,38,4,'421E32'); b.Rotation=-45
+local body=rect(panel,0,117,766,434,'30242D')
+text(body,16,12,300,24,'AUTHENTICATION / 01',12,'F2A8C3',true)
+local gate=text(body,550,12,200,24,'LICENSE GATE',12,'D7B6C6'); gate.TextXAlignment=Enum.TextXAlignment.Right
+local shield=rect(body,16,47,47,47,'211821'); stroke(shield,'5F4556'); text(shield,0,0,47,47,'♧',27,'F2A8C3',true,true)
+-- Native line shield approximation, no external image asset required.
+shield:FindFirstChildOfClass('TextLabel'):Destroy()
+local function line(p,x1,y1,x2,y2,color,width) local dx,dy=x2-x1,y2-y1; local l=rect(p,(x1+x2)/2,(y1+y2)/2,math.sqrt(dx*dx+dy*dy),width,color); l.AnchorPoint=Vector2.new(.5,.5); l.Rotation=math.deg(math.atan2(dy,dx)); return l end
+local pts={{24,11},{35,16},{34,26},{30,32},{24,36},{18,32},{13,26},{13,16},{24,11}}; for i=1,#pts-1 do line(shield,pts[i][1],pts[i][2],pts[i+1][1],pts[i+1][2],'F2A8C3',2.5) end
+line(shield,19,23,23,27,'F2A8C3',2); line(shield,23,27,29,19,'F2A8C3',2)
+text(body,75,45,650,30,'Access verification',19,'FFF1F7',true); text(body,75,75,650,25,'Enter your license to continue.',14,'D7B6C6')
+rect(body,16,116,734,1,'5F4556'); text(body,16,134,734,24,'LICENSE KEY',12,'D7B6C6',true)
+local well=rect(body,16,165,734,45,'211821'); stroke(well,'5F4556'); text(well,10,0,22,45,'⚿',17,'F2A8C3',false,true)
+local input=make('TextBox',well,{Position=UDim2.fromOffset(36,0),Size=UDim2.fromOffset(650,45),BackgroundTransparency=1,Text='',PlaceholderText='NKS-••••-••••-••••',PlaceholderColor3=c('D7B6C6'),TextColor3=c('FFF1F7'),TextSize=14,Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false})
+local eye=button(well,693,0,40,45,'','211821','D7B6C6',17); eye.BackgroundTransparency=1
+local ep={{13,22},{17,18},{23,17},{29,18},{33,22},{29,26},{23,27},{17,26},{13,22}}; for i=1,#ep-1 do line(eye,ep[i][1],ep[i][2],ep[i+1][1],ep[i+1][2],'D7B6C6',1.4) end
+local slash=line(eye,15,15,31,29,'D7B6C6',1.5)
+local hidden=true; local mask=text(well,36,0,650,45,'',14,'FFF1F7'); mask.Visible=false
+local function masking() mask.Text=string.rep('•',#input.Text); mask.Visible=hidden and not input:IsFocused() and input.Text~=''; input.TextTransparency=mask.Visible and 1 or 0; slash.Visible=hidden end
+input:GetPropertyChangedSignal('Text'):Connect(masking); input.Focused:Connect(masking); input.FocusLost:Connect(masking); eye.Activated:Connect(function() hidden=not hidden; masking() end)
+local verify=button(body,16,223,734,50,'♧  Verify license','F2A8C3','421E32',16); verify.Font=Enum.Font.GothamBold
+local paste=button(body,16,285,362,37,'▢  Paste key','3D2D38','FFF1F7',14); stroke(paste,'5F4556')
+local support=button(body,388,285,362,37,'ⓘ  Get support','3D2D38','FFF1F7',14); stroke(support,'5F4556')
+local status=rect(body,16,335,734,82,'211821'); stroke(status,'5F4556'); local dot=rect(status,12,19,6,6,'F2A8C3'); local state=text(status,25,9,690,28,'Awaiting verification',14,'D7B6C6'); local track=rect(status,12,40,708,5,'3D2D38'); local fill=rect(track,0,0,0,5,'F2A8C3'); local detail=text(status,12,50,708,24,'Enter a valid license key to proceed.',12,'D7B6C6')
+local footer=rect(panel,0,551,766,33,'211821'); rect(footer,8,13,6,6,'F2A8C3'); text(footer,22,0,600,33,'NKS V2 / LICENSE SERVICE',12,'D7B6C6'); local auth=text(footer,680,0,77,33,'AUTH',12,'D7B6C6'); auth.TextXAlignment=Enum.TextXAlignment.Right
+local busy=false; local function submit() if busy then return end; if not input.Text:match('%S') then state.Text='License required'; detail.Text='Enter a preview key first.'; return end; busy=true; state.Text='Verifying (preview)'; detail.Text='Simulating verification locally.'; fill.Size=UDim2.fromOffset(0,5); TweenService:Create(fill,TweenInfo.new(.7),{Size=UDim2.fromOffset(708,5)}):Play(); task.wait(.75); if not gui.Parent then return end; state.Text='Preview completed'; detail.Text='No server request or real authentication performed.'; busy=false end
+verify.Activated:Connect(submit); input.FocusLost:Connect(function(enter) if enter then submit() end end)
+paste.Activated:Connect(function() input:CaptureFocus(); detail.Text='Use your device paste command to enter a key.' end)
+support.Activated:Connect(function() detail.Text='Support URL is not configured in this preview.' end)
+local minimized=false; minimize.Activated:Connect(function() minimized=not minimized; body.Visible=not minimized; footer.Visible=not minimized; panel.Size=UDim2.fromOffset(766,minimized and 117 or 584) end)
+close.Activated:Connect(function() gui:Destroy() end)
