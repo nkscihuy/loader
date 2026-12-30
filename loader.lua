@@ -1,7 +1,5 @@
--- NKS Loader V2 / STUD EDITION
--- Redesigned shell (drag title bar, minimize, password eye, progress status)
--- wired to the real key-system flow from the legacy prompt:
---   GET /  ->  loadstring(body)()  ->  optional NKS_key.txt cache.
+-- NKS Loader V2 / Midnight Iris
+-- Standalone presentation. License flow and cache policy are inherited from the supplied loader.
 local Players      = game:GetService('Players')
 local TweenService = game:GetService('TweenService')
 local UIS          = game:GetService('UserInputService')
@@ -36,73 +34,285 @@ end
 
 local parent = resolveParent()
 local old = parent:FindFirstChild('NKSKeyPrompt'); if old then old:Destroy() end
-local function c(h) return Color3.fromHex(h) end
-local function make(class,p,props)
- local o=Instance.new(class); for k,v in pairs(props) do o[k]=v end; o.Parent=p; return o
-end
-local gui=make('ScreenGui',parent,{Name='NKSKeyPrompt',ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=100})
-local panel=make('Frame',gui,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(766,584),BackgroundColor3=c('30242D'),BorderSizePixel=0,ClipsDescendants=true})
-make('UICorner',panel,{CornerRadius=UDim.new(0,15)})
-make('UIStroke',panel,{Color=c('5F4556'),Thickness=1})
-local scale=make('UIScale',panel,{Scale=.65})
-local function resize() local s=gui.AbsoluteSize; scale.Scale=math.max(.01,math.min(.65,(s.X-20)/766,(s.Y-20)/584)) end
-resize(); gui:GetPropertyChangedSignal('AbsoluteSize'):Connect(resize)
-local function rect(p,x,y,w,h,col) return make('Frame',p,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=c(col),BorderSizePixel=0}) end
-local function stroke(o,col) make('UIStroke',o,{Color=c(col),Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
-local function text(p,x,y,w,h,str,size,col,bold,center)
- return make('TextLabel',p,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundTransparency=1,Text=str,TextSize=size,TextColor3=c(col),Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham,TextXAlignment=center and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left})
-end
-local function button(p,x,y,w,h,str,col,fg,size)
- return make('TextButton',p,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=c(col),BorderSizePixel=0,Text=str,TextColor3=c(fg),TextSize=size,Font=Enum.Font.GothamMedium,AutoButtonColor=false})
-end
-local header=rect(panel,0,0,766,117,'F2A8C3'); rect(header,0,111,766,6,'AB5D7D')
-for y=15,85,34 do for x=17,747,34 do local dot=rect(header,x-7,y-7,15,15,'FFD2E3'); dot.BackgroundTransparency=.35+.64*x/766; make('UICorner',dot,{CornerRadius=UDim.new(1,0)}) end end
-local logo=rect(header,26,30,56,56,'421E32'); logo.Rotation=-6
-local sq=rect(logo,12,12,32,32,'F2A8C3'); rect(sq,4,4,24,24,'421E32'); local inner=rect(sq,8,8,16,16,'F2A8C3'); rect(inner,4,4,8,8,'421E32')
-local brand=text(header,99,12,136,83,'NKS',62,'421E32',true); brand.FontFace=Font.new('rbxasset://fonts/families/GothamSSm.json',Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
-rect(header,235,30,1,57,'AB5D7D'); text(header,255,29,125,29,'S T U D',18,'421E32',true); text(header,255,55,125,29,'E D I T I O N',17,'421E32',true)
-local rev=rect(header,385,36,53,41,'F2A8C3'); stroke(rev,'AB5D7D'); text(rev,0,0,53,41,'V2',21,'421E32',true,true)
-local minimize=button(header,607,30,56,56,'','F2A8C3','421E32',24); minimize.BackgroundTransparency=1; rect(minimize,13,26,30,4,'421E32')
-local close=button(header,688,30,56,56,'','F2A8C3','421E32',24); close.BackgroundTransparency=1
-local a=rect(close,9,26,38,4,'421E32'); a.Rotation=45; local b=rect(close,9,26,38,4,'421E32'); b.Rotation=-45
-local body=rect(panel,0,117,766,434,'30242D')
-text(body,16,12,300,24,'AUTHENTICATION / 01',12,'F2A8C3',true)
-local gate=text(body,550,12,200,24,'LICENSE GATE',12,'D7B6C6'); gate.TextXAlignment=Enum.TextXAlignment.Right
-local shield=rect(body,16,47,47,47,'211821'); stroke(shield,'5F4556'); text(shield,0,0,47,47,'♧',27,'F2A8C3',true,true)
--- Native line shield approximation, no external image asset required.
-shield:FindFirstChildOfClass('TextLabel'):Destroy()
-local function line(p,x1,y1,x2,y2,color,width) local dx,dy=x2-x1,y2-y1; local l=rect(p,(x1+x2)/2,(y1+y2)/2,math.sqrt(dx*dx+dy*dy),width,color); l.AnchorPoint=Vector2.new(.5,.5); l.Rotation=math.deg(math.atan2(dy,dx)); return l end
-local pts={{24,11},{35,16},{34,26},{30,32},{24,36},{18,32},{13,26},{13,16},{24,11}}; for i=1,#pts-1 do line(shield,pts[i][1],pts[i][2],pts[i+1][1],pts[i+1][2],'F2A8C3',2.5) end
-line(shield,19,23,23,27,'F2A8C3',2); line(shield,23,27,29,19,'F2A8C3',2)
-text(body,75,45,650,30,'Access verification',19,'FFF1F7',true); text(body,75,75,650,25,'Enter your license to continue.',14,'D7B6C6')
-rect(body,16,116,734,1,'5F4556'); text(body,16,134,734,24,'LICENSE KEY',12,'D7B6C6',true)
-local well=rect(body,16,165,734,45,'211821'); stroke(well,'5F4556'); text(well,10,0,22,45,'⚿',17,'F2A8C3',false,true)
-local input=make('TextBox',well,{Position=UDim2.fromOffset(36,0),Size=UDim2.fromOffset(650,45),BackgroundTransparency=1,Text='',PlaceholderText='NKS-••••-••••-••••',PlaceholderColor3=c('D7B6C6'),TextColor3=c('FFF1F7'),TextSize=14,Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false})
-local eye=button(well,693,0,40,45,'','211821','D7B6C6',17); eye.BackgroundTransparency=1
-local ep={{13,22},{17,18},{23,17},{29,18},{33,22},{29,26},{23,27},{17,26},{13,22}}; for i=1,#ep-1 do line(eye,ep[i][1],ep[i][2],ep[i+1][1],ep[i+1][2],'D7B6C6',1.4) end
-local slash=line(eye,15,15,31,29,'D7B6C6',1.5)
-local hidden=true; local mask=text(well,36,0,650,45,'',14,'FFF1F7'); mask.Visible=false
-local function masking() mask.Text=string.rep('•',#input.Text); mask.Visible=hidden and not input:IsFocused() and input.Text~=''; input.TextTransparency=mask.Visible and 1 or 0; slash.Visible=hidden end
-input:GetPropertyChangedSignal('Text'):Connect(masking); input.Focused:Connect(masking); input.FocusLost:Connect(masking); eye.Activated:Connect(function() hidden=not hidden; masking() end)
-local VERIFY_LABEL='♧  Verify license'
-local verify=button(body,16,223,734,50,VERIFY_LABEL,'F2A8C3','421E32',16); verify.Font=Enum.Font.GothamBold
-local paste=button(body,16,285,362,37,'▢  Paste key','3D2D38','FFF1F7',14); stroke(paste,'5F4556')
-local support=button(body,388,285,362,37,'ⓘ  Get support','3D2D38','FFF1F7',14); stroke(support,'5F4556')
-local status=rect(body,16,335,734,82,'211821'); stroke(status,'5F4556'); local dot=rect(status,12,19,6,6,'F2A8C3'); local state=text(status,25,9,690,28,'Awaiting verification',14,'D7B6C6'); local track=rect(status,12,40,708,5,'3D2D38'); local fill=rect(track,0,0,0,5,'F2A8C3'); local detail=text(status,12,50,708,24,'Enter a valid license key to proceed.',12,'D7B6C6')
-local footer=rect(panel,0,551,766,33,'211821'); rect(footer,8,13,6,6,'F2A8C3'); text(footer,22,0,600,33,'NKS V2 / LICENSE SERVICE',12,'D7B6C6'); local auth=text(footer,680,0,77,33,'AUTH',12,'D7B6C6'); auth.TextXAlignment=Enum.TextXAlignment.Right
 
--- status helpers ---------------------------------------------------------
-local COLORS={idle='D7B6C6', pending='F2A8C3', ok='9BE8A8', error='FF8FA0'}
+local GuiService = game:GetService('GuiService')
+local hex = Color3.fromHex
+local C = {
+    rail = hex('0D0E17'), panel = hex('11121C'), row = hex('202235'), well = hex('191B2A'),
+    rule = hex('31344A'), muted = hex('ACB0CA'), text = hex('F6F5FF'), accent = hex('B6A3FF'),
+    highlight = hex('E0D9FF'), plum = hex('1C113D'), iris = hex('8467FF'), ice = hex('85CFFF'),
+    bloom = hex('E193EE'), ok = hex('72E4C3'), error = hex('FF9DAF'), white = Color3.new(1,1,1),
+}
+local function make(class, p, props)
+    local obj = Instance.new(class)
+    for key, value in pairs(props) do obj[key] = value end
+    obj.Parent = p
+    return obj
+end
+local offset = UDim2.fromOffset
+local function wide(widthAdjustment, height)
+    return UDim2.new(1, widthAdjustment, 0, height)
+end
+local function round(node, r)
+    make('UICorner', node, {CornerRadius = UDim.new(0, r)})
+    return node
+end
+local function border(node, color, fade)
+    return make('UIStroke', node, {Color = color, Thickness = 1, Transparency = fade or 0,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border})
+end
+local function gradient(node, a, b, angle)
+    return make('UIGradient', node, {Color = ColorSequence.new(a,b), Rotation = angle})
+end
+local function rect(p, name, pos, size, color, radius)
+    local f = make('Frame', p, {Name = name, Position = pos, Size = size, BorderSizePixel = 0,
+        BackgroundTransparency = color and 0 or 1, BackgroundColor3 = color or C.white})
+    return radius and round(f, radius) or f
+end
+local function label(p, name, pos, size, str, fontSize, color, font)
+    return make('TextLabel', p, {Name = name, Position = pos, Size = size, BackgroundTransparency = 1,
+        Text = str, TextSize = fontSize, TextColor3 = color, Font = font or Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd})
+end
+local function line(p, x1, y1, x2, y2, color, thickness)
+    local dx, dy = x2-x1, y2-y1
+    local l = rect(p, 'Line', offset((x1+x2)/2, (y1+y2)/2), offset(math.sqrt(dx*dx + dy*dy), thickness or 1.5), color, 1)
+    l.AnchorPoint, l.Rotation = Vector2.new(.5,.5), math.deg(math.atan2(dy,dx))
+    return l
+end
+local function ring(p, x, y, diameter, color, opacity)
+    local node = rect(p, 'Ring', offset(x,y), offset(diameter,diameter), nil, diameter)
+    node.AnchorPoint = Vector2.new(.5,.5)
+    border(node, color, opacity)
+    return node
+end
+
+local gui = make('ScreenGui', parent, {Name = 'NKSKeyPrompt', ResetOnSpawn = false, DisplayOrder = 100,
+    ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling})
+local tweens, connections = {}, {}
+local function listen(signal, fn)
+    table.insert(connections, signal:Connect(fn))
+end
+local function animate(obj, duration, goals)
+    if tweens[obj] then tweens[obj]:Cancel() end
+    if GuiService.ReducedMotionEnabled then
+        for k, v in pairs(goals) do obj[k] = v end
+        return
+    end
+    local t = TweenService:Create(obj, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goals)
+    tweens[obj] = t
+    t.Completed:Once(function()
+        if tweens[obj] == t then tweens[obj] = nil end
+        t:Destroy()
+    end)
+    t:Play()
+end
+gui.Destroying:Connect(function()
+    for _, conn in connections do conn:Disconnect() end
+    for _, t in table.clone(tweens) do t:Cancel() end
+end)
+local function button(p, name, pos, size, title, style)
+    local quiet, primary = style == 'icon' or style == 'close', style == 'primary'
+    local tint = style == 'close' and C.error or C.accent
+    local base = primary and C.accent or quiet and tint or C.row
+    local node = round(make('TextButton', p, {Name = name, Position = pos, Size = size, BorderSizePixel = 0,
+        Text = title, Font = Enum.Font.GothamBold, TextSize = primary and 14 or 13, AutoButtonColor = false,
+        BackgroundColor3 = base, BackgroundTransparency = quiet and 1 or 0, TextColor3 = primary and C.plum or C.text}), 9)
+    local outline = border(node, tint, 1)
+    if primary then gradient(node, C.white, hex('D9DAFF'), 25) end
+    local hover, pressed, selected = false, false, false
+    local function paint()
+        local hot = hover or selected
+        local strength = pressed and .17 or hot and .09 or 0
+        animate(node, .11, {BackgroundColor3 = quiet and base or base:Lerp(C.highlight, strength),
+            BackgroundTransparency = quiet and 1 - strength or 0})
+        animate(outline, .11, {Transparency = selected and .14 or quiet and 1 or pressed and .56 or hover and .78 or 1})
+    end
+    node.MouseEnter:Connect(function() hover = true; paint() end)
+    node.MouseLeave:Connect(function() hover, pressed = false, false; paint() end)
+    node.SelectionGained:Connect(function() selected = true; paint() end)
+    node.SelectionLost:Connect(function() selected, pressed = false, false; paint() end)
+    node.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            pressed = true; paint()
+        end
+    end)
+    node.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.Touch then hover = false end
+        if pressed then pressed = false; paint() end
+    end)
+    return node
+end
+
+local root = rect(gui, 'SafeArea', offset(0,0), UDim2.fromScale(1,1))
+local panel = rect(root, 'Loader', offset(0,0), offset(456,390), C.panel, 14)
+panel.ClipsDescendants = true
+border(panel, C.rule)
+local header = rect(panel, 'TitleBar', offset(0,0), wide(0,52), C.rail, 14)
+rect(header, 'HeaderBase', UDim2.new(0,0,1,-14), wide(0,14), C.rail)
+rect(header, 'Divider', UDim2.new(0,0,1,-1), wide(0,1), C.rule)
+local logo = rect(header, 'Monogram', offset(16,12), offset(28,28), C.white, 8)
+gradient(logo, C.bloom, C.iris, 50)
+label(logo, 'Mark', offset(0,0), UDim2.fromScale(1,1), 'N', 18, C.text, Enum.Font.GothamBlack).TextXAlignment = Enum.TextXAlignment.Center
+label(header, 'Wordmark', offset(54,0), offset(48,52), 'NKS', 17, C.text, Enum.Font.GothamBlack)
+label(header, 'Context', offset(100,0), wide(-198,52), '/   Loader', 13, C.muted)
+local minimize = button(header, 'Minimize', UDim2.new(1,-96,0,4), offset(44,44), '', 'icon')
+local close = button(header, 'Close', UDim2.new(1,-50,0,4), offset(44,44), '', 'close')
+line(minimize,15,22,29,22,C.muted)
+local plus = line(minimize,22,15,22,29,C.muted)
+plus.Visible = false
+line(close,16,16,28,28,C.muted)
+line(close,28,16,16,28,C.muted)
+local dragArea = rect(header, 'DragArea', offset(0,0), wide(-98,52))
+dragArea.Active, dragArea.ZIndex = true, 3
+
+local body = make('ScrollingFrame', panel, {Name = 'Content', BackgroundTransparency = 1, BorderSizePixel = 0,
+    Position = offset(0,52), Size = UDim2.new(1,0,1,-52), CanvasSize = offset(0,0), ScrollBarThickness = 3,
+    ScrollBarImageColor3 = C.rule, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true})
+local form = rect(body, 'Form', offset(16,0), wide(-32,338))
+local hero = rect(form, 'Intro', offset(0,16), wide(0,86), C.white, 11)
+hero.ClipsDescendants = true
+gradient(hero, hex('23203F'), hex('5737AF'), 9)
+border(hero, hex('645198'), .32)
+local orbit = rect(hero, 'Orbit', UDim2.new(1,-62,0.5,0), offset(0,0))
+for i=1,3 do ring(orbit,0,0,54+i*22,C.highlight,.64+i*.08) end
+local sphere = rect(orbit, 'Planet', offset(-27,-27), offset(54,54), C.white, 27)
+local glow = gradient(sphere, C.bloom, C.iris, 55)
+glow.Color = ColorSequence.new({ColorSequenceKeypoint.new(0,hex('FFE5FF')),ColorSequenceKeypoint.new(.34,C.bloom),
+    ColorSequenceKeypoint.new(.62,C.iris),ColorSequenceKeypoint.new(1,hex('281451'))})
+border(sphere,C.highlight,.55)
+local satellite = rect(orbit,'Satellite',offset(0,0),offset(0,0))
+rect(satellite,'Moon',offset(21,-32),offset(7,7),C.ice,4)
+rect(satellite,'Star',offset(-40,12),offset(4,4),C.text,2)
+local heading = label(hero,'Title',offset(16,15),wide(-116,30),'Verify access',22,C.text,Enum.Font.GothamBold)
+local hint = label(hero,'Subtitle',offset(16,46),wide(-108,24),'Enter your NKS license key.',13,C.highlight)
+local well = rect(form, 'KeyField', offset(0,116), wide(0,48), C.well, 9)
+local fieldStroke = border(well,C.rule)
+ring(well,17,22,10,C.accent)
+line(well,21,25,30,34,C.accent,2)
+line(well,26,30,29,27,C.accent,2)
+local input = make('TextBox',well,{Name='LicenseKey',Position=offset(42,0),Size=UDim2.new(1,-92,1,0),
+    BackgroundTransparency=1,Text='',PlaceholderText='NKS-••••-••••-••••',PlaceholderColor3=C.muted,
+    TextColor3=C.text,TextSize=14,Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false})
+local eye = button(well,'RevealKey',UDim2.new(1,-46,0,2),offset(44,44),'','icon')
+local points = {{12,22},{16,18},{22,16},{28,18},{32,22},{28,26},{22,28},{16,26},{12,22}}
+for i=1,#points-1 do line(eye,points[i][1],points[i][2],points[i+1][1],points[i+1][2],C.muted) end
+ring(eye,22,22,5,C.muted)
+local slash = line(eye,14,14,30,30,C.muted,2)
+local hidden = true
+local mask = label(well,'MaskedKey',input.Position,input.Size,'',14,C.text)
+mask.ZIndex = 2
+local function masking()
+    local count = utf8.len(input.Text) or #input.Text
+    mask.Visible = hidden and count > 0
+    mask.Text = string.rep('•', math.min(count, 64))
+    input.TextTransparency = mask.Visible and 1 or 0
+    slash.Visible = hidden
+end
+input:GetPropertyChangedSignal('Text'):Connect(masking)
+eye.Activated:Connect(function() hidden = not hidden; masking() end)
+input.Focused:Connect(function() animate(fieldStroke,.12,{Color=C.accent,Transparency=.3}) end)
+input.FocusLost:Connect(function() animate(fieldStroke,.12,{Color=C.rule,Transparency=0}) end)
+masking()
+
+local VERIFY_LABEL = 'Verify license'
+local verify = button(form,'Verify',offset(0,176),wide(0,46),VERIFY_LABEL,'primary')
+local arrow = rect(verify,'Arrow',UDim2.new(1,-32,.5,-8),offset(16,16))
+line(arrow,1,8,14,8,C.plum,2)
+line(arrow,9,3,14,8,C.plum,2)
+line(arrow,9,13,14,8,C.plum,2)
+local paste = button(form,'Paste',offset(0,232),UDim2.new(.5,-5,0,44),'Paste key','secondary')
+local support = button(form,'Support',UDim2.new(.5,5,0,232),UDim2.new(.5,-5,0,44),'Get support','secondary')
+local status = rect(form,'Status',offset(0,288),wide(0,58))
+local dot = rect(status,'Dot',offset(1,6),offset(7,7),C.accent,4)
+local state = label(status,'State',offset(16,0),wide(-16,18),'',13,C.text,Enum.Font.GothamBold)
+local detail = label(status,'Detail',offset(16,20),wide(-16,32),'',12,C.muted)
+detail.TextWrapped, detail.TextYAlignment = true, Enum.TextYAlignment.Top
+local track = rect(status,'Progress',UDim2.new(0,0,1,-3),wide(0,3),C.rule,2)
+local fill = rect(track,'Fill',offset(0,0),UDim2.fromScale(0,1),C.accent,2)
+local COLORS = {idle=C.muted,pending=C.accent,ok=C.ok,error=C.error}
 local function setStatus(title,bodyText,kind)
- kind=kind or 'idle'
- state.Text=title
- detail.Text=bodyText or ''
- state.TextColor3=c(COLORS[kind] or COLORS.idle)
- dot.BackgroundColor3=c(kind=='error' and COLORS.error or 'F2A8C3')
+    local ink = COLORS[kind] or C.muted
+    state.Text, detail.Text, state.TextColor3 = title, bodyText or '', ink
+    dot.BackgroundColor3, fill.BackgroundColor3 = kind == 'idle' and C.accent or ink, ink
+    arrow.Visible = kind ~= 'pending' and kind ~= 'ok'
 end
 local function setProgress(frac)
- fill.Size=UDim2.fromOffset(math.clamp(frac,0,1)*708,5)
+    animate(fill,.22,{Size=UDim2.fromScale(math.clamp(frac,0,1),1)})
 end
+setStatus('Ready', type(writefile)=='function' and 'Verified keys are saved on this device.' or 'Enter a key to begin verification.', 'idle')
+local minimized = false
+local dragged, activeInput, startPointer, startPanel
+local bounds = Vector2.zero
+local function place(pos)
+    panel.Position = offset(math.clamp(pos.X,0,bounds.X), math.clamp(pos.Y,0,bounds.Y))
+end
+local function layout()
+    local screen = root.AbsoluteSize
+    if screen.X < 1 or screen.Y < 1 then return end
+    local height = screen.Y
+    local keyboard = UIS.OnScreenKeyboardVisible and UIS.OnScreenKeyboardSize.Y > 0
+    if keyboard then
+        local inset = GuiService:GetGuiInset()
+        height = math.clamp(UIS.OnScreenKeyboardPosition.Y - inset.Y - root.AbsolutePosition.Y, 1, height)
+    end
+    local compact = height < 394
+    local width = math.clamp(screen.X - 24, 1, minimized and 278 or 456)
+    local narrow = width < 362
+    local gap = narrow and 12 or 16
+    local formHeight = compact and 248 or 362
+    local panelHeight = minimized and 52 or math.clamp(height - 16, 52, 52 + formHeight)
+    panel.Size = offset(width,panelHeight)
+    header.HeaderBase.Visible = not minimized
+    header.Divider.Visible = not minimized
+    body.Visible, plus.Visible = not minimized, minimized
+    form.Position, form.Size = offset(gap,0), wide(-gap*2,formHeight)
+    hero.Visible = not compact
+    orbit.Position = UDim2.new(1,narrow and -43 or -62,.5,0)
+    heading.TextSize, hint.TextSize = narrow and 18 or 22, narrow and 12 or 13
+    heading.Size, hint.Size = wide(narrow and -86 or -116,30), wide(narrow and -86 or -108,24)
+    hint.Text = narrow and 'Enter your license key.' or 'Enter your NKS license key.'
+    well.Position = offset(0,compact and 10 or 116)
+    verify.Position = offset(0,compact and 66 or 176)
+    paste.Position = offset(0,compact and 120 or 232)
+    support.Position = UDim2.new(.5,5,0,compact and 120 or 232)
+    status.Position = offset(0,compact and 174 or 288)
+    body.CanvasSize = offset(0,formHeight)
+    body.CanvasPosition = Vector2.zero
+    bounds = Vector2.new(math.max(0,screen.X-width), math.max(0,height-panelHeight))
+    local center = Vector2.new(math.floor(bounds.X/2), math.floor(bounds.Y/2))
+    place((keyboard or not dragged) and center or dragged)
+end
+minimize.Activated:Connect(function()
+    minimized = not minimized
+    if minimized and input:IsFocused() then input:ReleaseFocus() end
+    layout()
+end)
+close.Activated:Connect(function() gui:Destroy() end)
+dragArea.InputBegan:Connect(function(i)
+    if activeInput then return end
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        activeInput, startPointer = i, Vector2.new(i.Position.X,i.Position.Y)
+        startPanel = Vector2.new(panel.Position.X.Offset,panel.Position.Y.Offset)
+    end
+end)
+listen(UIS.InputChanged,function(i)
+    if not activeInput then return end
+    if i == activeInput or (activeInput.UserInputType == Enum.UserInputType.MouseButton1 and i.UserInputType == Enum.UserInputType.MouseMovement) then
+        place(startPanel + Vector2.new(i.Position.X,i.Position.Y) - startPointer)
+        dragged = Vector2.new(panel.Position.X.Offset,panel.Position.Y.Offset)
+    end
+end)
+listen(UIS.InputEnded,function(i) if i == activeInput then activeInput = nil end end)
+listen(UIS.WindowFocusReleased,function() activeInput = nil end)
+for _, property in {'OnScreenKeyboardVisible','OnScreenKeyboardPosition','OnScreenKeyboardSize'} do
+    listen(UIS:GetPropertyChangedSignal(property),layout)
+end
+root:GetPropertyChangedSignal('AbsoluteSize'):Connect(layout)
+layout()
+satellite.Rotation, glow.Offset = -58, Vector2.new(-.24,0)
+animate(satellite,.72,{Rotation=8})
+animate(glow,.58,{Offset=Vector2.zero})
 
 -- key-system flow --------------------------------------------------------
 local busy=false
@@ -117,7 +327,7 @@ local function submit()
  end
 
  busy=true
- verify.Text='  VERIFYING…'
+ verify.Text='Verifying…'
  setStatus('Verifying','Contacting license server…','pending')
  setProgress(.12)
 
@@ -125,7 +335,7 @@ local function submit()
  if not hasRequest then
   task.wait(.7)
   if not gui.Parent then return end
-  TweenService:Create(fill,TweenInfo.new(.5),{Size=UDim2.fromOffset(708,5)}):Play()
+  setProgress(1)
   setStatus('Preview only', isStudio and 'Studio has no request(); run this in your executor.'
    or 'Executor tidak menyediakan request().', 'error')
   busy=false
@@ -171,7 +381,7 @@ local function submit()
 
  setProgress(1)
  setStatus('Verified','License accepted. Loading script…','ok')
- verify.Text='  LOADING…'
+ verify.Text='Loading…'
 
  if type(writefile)=='function' then
   pcall(writefile,CACHE_FILE,key)
@@ -204,37 +414,6 @@ end)
 support.Activated:Connect(function()
  setStatus('Support','Support URL is not configured in this build.','idle')
 end)
-local minimized=false; minimize.Activated:Connect(function() minimized=not minimized; body.Visible=not minimized; footer.Visible=not minimized; panel.Size=UDim2.fromOffset(766,minimized and 117 or 584) end)
-close.Activated:Connect(function() gui:Destroy() end)
-
--- Drag using the title bar, excluding the window controls.
-local dragArea=make('Frame',header,{Name='DragArea',Size=UDim2.fromOffset(600,111),BackgroundTransparency=1,Active=true,ZIndex=5})
-local activeInput, startPointer, startCenter
-local function clampCenter(center)
- local screen=gui.AbsoluteSize
- local half=panel.AbsoluteSize/2
- return Vector2.new(math.clamp(center.X,half.X,math.max(half.X,screen.X-half.X)),math.clamp(center.Y,half.Y,math.max(half.Y,screen.Y-half.Y)))
-end
-local function move(center)
- center=clampCenter(center)
- panel.Position=UDim2.fromOffset(center.X,center.Y)
-end
-dragArea.InputBegan:Connect(function(i)
- if activeInput then return end
- if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
-  activeInput=i; startPointer=Vector2.new(i.Position.X,i.Position.Y); startCenter=panel.AbsolutePosition+panel.AbsoluteSize/2
- end
-end)
-local changed=UIS.InputChanged:Connect(function(i)
- if not activeInput then return end
- if i==activeInput or (activeInput.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement) then
-  move(startCenter+Vector2.new(i.Position.X,i.Position.Y)-startPointer)
- end
-end)
-local ended=UIS.InputEnded:Connect(function(i) if i==activeInput then activeInput=nil end end)
-local resized=gui:GetPropertyChangedSignal('AbsoluteSize'):Connect(function() task.defer(function() if gui.Parent then move(panel.AbsolutePosition+panel.AbsoluteSize/2) end end) end)
-panel:GetPropertyChangedSignal('AbsoluteSize'):Connect(function() task.defer(function() if gui.Parent then move(panel.AbsolutePosition+panel.AbsoluteSize/2) end end) end)
-gui.Destroying:Connect(function() changed:Disconnect(); ended:Disconnect(); resized:Disconnect() end)
 
 -- saved key: auto-fill + auto-verify (legacy behaviour)
 if type(readfile)=='function' then
